@@ -99,7 +99,10 @@ await runBars({
         }
         return orders;
       }
-      if (!added && price >= entryPrice * (1 + ADD_AT) && state.cash >= 1_000_000n) {
+      // Add the second tranche only while the trend is still intact: pyramiding into a
+      // trend that has already rolled over (fast EMA back under the slow one) pays the
+      // round-trip costs on the full size for a position the exit is about to close.
+      if (!added && price >= entryPrice * (1 + ADD_AT) && emaFast > emaSlow! && state.cash >= 1_000_000n) {
         added = true;
         orders.push({ side: 'buy', symbol, notional_quote_units: state.cash, max_slippage_bps: MAX_SLIPPAGE_BPS });
         return orders;
